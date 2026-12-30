@@ -1,41 +1,55 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Найди ошибку в решении</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0a0e1a;color:#e2e8f0}header{padding:26px 20px 12px;border-bottom:1px solid #334155}h1{margin:0 0 6px;font-size:26px}.sub{color:#94a3b8;font-size:14px}main{max-width:860px;margin:0 auto;padding:18px}button{font:inherit;cursor:pointer;border:1px solid #334155;background:#141b2d;border-radius:10px;padding:7px 12px}button:hover{border-color:#60a5fa;color:#60a5fa}
-.bar{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:#94a3b8}.bar b{color:#e2e8f0}
-.card{background:#141b2d;border:1px solid #334155;border-radius:14px;padding:16px}
-.title{font-size:17px;font-weight:600;margin:0 0 8px}.problem{font-size:15px;background:#1e293b;border-radius:10px;padding:10px 12px;margin-bottom:10px}
-.steps{display:flex;flex-direction:column;gap:8px}.step{border:1px solid #334155;border-radius:10px;padding:10px 12px;text-align:left;font-size:15px;background:#141b2d;width:100%;display:flex;gap:8px}.step:hover{border-color:#60a5fa;background:#1e293b}.step .num{color:#94a3b8;font-weight:600}.step.right{border-color:#4ade80;background:#14532d}.step.wrong{border-color:#60a5fa;background:#7f1d1d}
-.feedback{margin-top:12px;font-size:15px;border-radius:10px;padding:12px;display:none;background:#1e293b}.feedback.show{display:block}.v-ok{color:#4ade80;font-weight:600}.v-bad{color:#60a5fa;font-weight:600}
-.footer{display:flex;gap:10px;margin-top:14px}
-h1{background:linear-gradient(90deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.card:hover{border-color:#3b82f6;transform:translateY(-2px);box-shadow:0 4px 12px rgba(59,130,246,.15)}button:hover{border-color:#3b82f6;color:#60a5fa}</style></head><body><header><h1>Найди ошибку в решении</h1><div class="sub">В каждом решении ровно одна настоящая ошибка. Кликни по шагу, где она спрятана.</div></header>
-<main><div class="bar"><span>Задача <b id="idx">1</b> из <b id="total"></b></span><span>Верно: <b id="score">0</b></span><span>Серия: <b id="streak">0</b></span></div>
-<div class="card"><div class="title" id="title"></div><div class="problem" id="problem"></div><div class="steps" id="steps"></div><div class="feedback" id="fb"></div><div class="footer"><button id="next">Следующая →</button><button id="reset">Сбросить</button></div></div></main>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Найди ошибку в решении</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:940px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:15px;color:#17697F;margin:4px 0;white-space:pre-line}
+.n{font-size:13px;color:#5b6b73}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.opts button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+.opts button:hover{border-color:#B8471C;color:#B8471C}
+.fb{font-size:14px;margin-top:8px;display:none;background:#f4f2ec;border-radius:8px;padding:8px 10px}.fb.show{display:block}
+.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
+.score{font-size:14px;color:#5b6b73;margin:6px 0 12px}.score b{color:#17262D}
+.bar{height:8px;background:#E4E0D6;border-radius:4px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:#2E7D5B;width:0%;transition:width .3s}
+.note{font-size:14px;color:#5b6b73;background:#f4f2ec;border-radius:10px;padding:12px 14px;margin:14px 0;line-height:1.6}</style></head>
+<body><header><h1>Найди ошибку в решении</h1><div class="sub">18 примеров с типичными ошибками. Найди, где сломалось решение.</div></header>
+<main>
+<div class="note">Ошибка может быть в знаке, в действии, в формуле или в арифметике. Читай решение по шагам и выбирай, что не так.</div>
+<div class="bar"><i id="pbar"></i></div>
+<div class="score">Верно: <b id="done">0</b> из 18</div>
+<div id="tasks"></div>
+</main>
 <script>
-var CASES=[{"title":"Перенос слагаемого","problem":"Решите уравнение: 5x − 7 = 3x + 9.","steps":["5x − 7 = 3x + 9","5x − 3x = 9 − 7","2x = 2","x = 1"],"bad":1,"why":"При переносе −7 вправо знак меняется: 5x − 3x = 9 + 7. Правильно: 2x = 16, x = 8. Проверка: 5·8−7 = 33, 3·8+9 = 33 ✓."},{"title":"Квадрат суммы","problem":"Упростите: (x + 3)².","steps":["(x + 3)² = (x + 3)(x + 3)","= x² + 3x + 3x + 9","= x² + 6x + 9","= x² + 9"],"bad":3,"why":"В последнем шаге пропало среднее слагаемое 6x. Формула: (a+b)² = a² + 2ab + b², а не a² + b². Ответ: x² + 6x + 9."},{"title":"Деление на ноль","problem":"Решите уравнение: x² = 5x.","steps":["x² − 5x = 0","x(x − 5) = 0","x = 0 или x − 5 = 0","x = 5; ответ x = 5"],"bad":3,"why":"Потерян корень x = 0. На x делить нельзя (он может быть 0). Выносим за скобки: x(x−5)=0 → x=0 или x=5. Проверка: 0²=5·0 ✓, 5²=5·5 ✓."},{"title":"Корни квадратного уравнения","problem":"Решите: x² − 4x + 3 = 0.","steps":["D = b² − 4ac","D = 16 − 4·1·3 = 16 − 12 = 4","x = (4 ± √4) / 2","x = 2 ± 2; x = 4 или x = 0"],"bad":3,"why":"√4 = 2, поэтому x = (4 ± 2)/2 = 2 ± 1 → x = 3 или x = 1. Проверка: 3²−4·3+3 = 0 ✓, 1²−4·1+3 = 0 ✓."},{"title":"Неравенство и деление на отрицательное","problem":"Решите: −2x > 6.","steps":["−2x > 6","Делим обе части на −2, знак неравенства не меняем","x > −3","Ответ: x > −3"],"bad":1,"why":"При делении на отрицательное число знак неравенства МЕНЯЕТСЯ: x < −3. Проверка: x = −4 → −2·(−4) = 8 > 6 ✓; x = 0 не подходит (0 > 6 ложно)."},{"title":"Неравенство треугольника","problem":"Существует ли треугольник со сторонами 3, 4 и 8?","steps":["Каждая сторона должна быть меньше суммы двух других","3 + 4 = 7","7 < 8 — неравенство нарушено","Ответ: треугольник существует"],"bad":3,"why":"Если 3+4 < 8, треугольник НЕ существует: концы отрезков длины 3 и 4 не дотянутся до третьей вершины. Ответ: не существует."},{"title":"Теорема косинусов","problem":"В треугольнике a = 5, b = 7, угол между ними C = 60°. Найдите c.","steps":["c² = a² + b² − 2ab·cos C","c² = 25 + 49 − 2·5·7·0,5","c² = 74 − 35 = 39","c = 39"],"bad":3,"why":"Забыли извлечь корень: c = √39 ≈ 6,24, а не 39. Шаги 1–3 верны: 2·5·7·0,5 = 35; 74−35 = 39 = c²."},{"title":"Средняя линия","problem":"Сторона треугольника равна 10. Найдите среднюю линию, параллельную этой стороне.","steps":["Средняя линия соединяет середины двух сторон","Она параллельна третьей стороне","Средняя линия равна половине третьей стороны","Ответ: 10"],"bad":3,"why":"Средняя линия равна ПОЛОВИНЕ стороны: 10/2 = 5, а не 10. Формулировка шага 3 верна, ошибка в подстановке."},{"title":"Площадь трапеции","problem":"Основания трапеции 6 и 10, высота 4. Найдите площадь.","steps":["S = (a + b)/2 · h","S = (6 + 10) · 4","S = 64","Ответ: 64"],"bad":1,"why":"Забыли разделить сумму оснований на 2: S = (6+10)/2 · 4 = 8 · 4 = 32, а не 64."},{"title":"Дискриминант","problem":"Решите: x² + 2x − 8 = 0.","steps":["D = b² − 4ac","D = 4 − 4·1·(−8) = 4 − 32 = −28","D < 0 — корней нет","Ответ: корней нет"],"bad":1,"why":"Знак: −4ac = −4·1·(−8) = +32, поэтому D = 4 + 32 = 36. Корни: x = (−2 ± 6)/2 → x = 2 или x = −4."},{"title":"Система: подстановка","problem":"x + y = 5, xy = 6. Найдите x и y.","steps":["y = 5 − x","x(5 − x) = 6","5x − x² = 6","x² − 5x − 6 = 0","x = 6, x = −1"],"bad":3,"why":"При переносе все знаки меняются: x² − 5x + 6 = 0 (а не −6). Корни x = 2 и x = 3; тогда y = 3 и y = 2. Проверка: 2+3 = 5 ✓, 2·3 = 6 ✓."},{"title":"sin² + cos²","problem":"Угол α острый, sin α = 0,6. Найдите cos α.","steps":["sin²α + cos²α = 1","cos²α = 1 − 0,36 = 0,64","cos α = 0,64","cos α = 0,8 (угол острый, знак +)"],"bad":2,"why":"0,64 — это квадрат косинуса. Нужно извлечь корень: cos α = √0,64 = 0,8."}];
-var i=0,score=0,streak=0,answered=false;
-function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
-function render(){
-  var c=CASES[i];answered=false;
-  document.getElementById('idx').textContent=i+1;document.getElementById('total').textContent=CASES.length;
-  document.getElementById('title').textContent=c.title;
-  document.getElementById('problem').textContent=c.problem;
-  var st=document.getElementById('steps');st.innerHTML='';
-  c.steps.forEach(function(s,k){
-    var b=document.createElement('button');b.className='step';b.innerHTML='<span class="num">'+(k+1)+'.</span><span>'+esc(s)+'</span>';
-    b.onclick=function(){if(answered)return;answered=true;pick(k);};
-    st.appendChild(b);
-  });
-  var fb=document.getElementById('fb');fb.className='feedback';fb.innerHTML='';
-  document.getElementById('next').textContent=(i===CASES.length-1?'Сначала':'Следующая →');
-}
-function pick(k){
-  var c=CASES[i],fb=document.getElementById('fb');
-  var steps=document.querySelectorAll('.step');
-  steps.forEach(function(b,j){if(j===c.bad)b.classList.add('right');else if(j===k)b.classList.add('wrong');b.onclick=null;});
-  if(k===c.bad){score++;streak++;fb.innerHTML='<span class="v-ok">Верно! Ошибка на шаге '+(c.bad+1)+'.</span><br>'+c.why;}
-  else{streak=0;fb.innerHTML='<span class="v-bad">Мимо: ошибка на шаге '+(c.bad+1)+', а не '+(k+1)+'.</span><br>'+c.why;}
-  fb.classList.add('show');
-  document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
-}
-document.getElementById('next').onclick=function(){i=(i+1)%CASES.length;render();};
-document.getElementById('reset').onclick=function(){i=0;score=0;streak=0;document.getElementById('score').textContent=0;document.getElementById('streak').textContent=0;render();};
-render();
-</script></body></html>
+var T=[
+ {q:'Уравнение: 2x + 3 = 11. Решение: 2x = 11 + 3, x = 7.',opts:['Верно','Знак ошибки','Действие ошибки','Арифметика'],ans:1,why:'Надо 2x = 11 − 3 = 8, то есть x = 4. Ошибка в знаке при переносе.'},
+ {q:'(a+b)² = a² + b².',opts:['Верно','Забыли 2ab','Забыли знак','Арифметика'],ans:1,why:'Формула: (a+b)² = a² + 2ab + b². Пропущено удвоенное произведение.'},
+ {q:'x² − 9 = (x−3)(x−3).',opts:['Верно','Надо (x−3)(x+3)','Надо (x+3)(x+3)','Арифметика'],ans:1,why:'Разность квадратов: (x−3)(x+3). Оба множителя одинаковые — неверно.'},
+ {q:'5⁰ = 0.',opts:['Верно','Любое число в нулевой степени = 1','Отрицательное','Арифметика'],ans:1,why:'a⁰ = 1 при a ≠ 0. Значит 5⁰ = 1.'},
+ {q:'−3² = 9.',opts:['Верно','Сначала квадрат, потом минус: −9','Скобки ошибки','Арифметика'],ans:1,why:'−3² = −(3²) = −9. Kwадрат только числа 3, минус отдельно.'},
+ {q:'Если D < 0, то уравнение не имеет корней.',opts:['Верно','Два корня','Один корень','Арифметика'],ans:0,why:'Верно! При D < 0 действительных корней нет.'},
+ {q:'1/2 + 1/3 = 2/5.',opts:['Верно','Надо общий знаменатель: 5/6','Умножать дроби','Арифметика'],ans:1,why:'Складываем с общим знаменателем: 3/6 + 2/6 = 5/6. Складывать числители и знаменатели отдельно нельзя.'},
+ {q:'a³ · a⁴ = a¹².',opts:['Верно','Показатели складываются: a⁷','Показатели умножаются','Арифметика'],ans:1,why:'При умножении степеней с одинаковым основанием показатели складываются: a⁷.'},
+ {q:'Катеты 3 и 4, гипотенуза 7.',opts:['Верно','Гипотенуза 5','Периметр ошибки','Арифметика'],ans:1,why:'Пифагор: √(9+16) = √25 = 5. Сложили катеты вместоsquare root суммы.'},
+ {q:'Процент: 20% от 50 = 10.',opts:['Верно','500','100','Арифметика'],ans:0,why:'Верно! 50 · 0,2 = 10.'},
+ {q:'(−2)³ = −8.',opts:['Верно','8','−6','Арифметика'],ans:0,why:'Верно! Нечётная степень отрицательного числа даёт отрицательное.'},
+ {q:'x² = 16, значит x = 4 только.',opts:['Верно','Ещё x = −4','x = 8','Арифметика'],ans:1,why:'У уравнения x² = 16 два корня: 4 и −4.'},
+ {q:'Площадь трапеции: (a+b)·h.',opts:['Верно','Надо ещё разделить на 2','Умножить на 2','Арифметика'],ans:1,why:'S = ½(a+b)h. Пропущена половина.'},
+ {q:'Если b² − 4ac = 0, то один корень.',opts:['Верно','Два корня','Нет корней','Арифметика'],ans:0,why:'Верно! При D = 0 корень один: x = −b/2a.'},
+ {q:'0,2 · 0,3 = 0,6.',opts:['Верно','0,06','6','Арифметика'],ans:1,why:'0,2 · 0,3 = 0,06. Забыли один ноль после запятой.'},
+ {q:'a⁻¹ = −a.',opts:['Верно','1/a','−1/a','Арифметика'],ans:1,why:'Отрицательная степень = перевёрнутая дробь: a⁻¹ = 1/a.'},
+ {q:'Сумма углов треугольника 180°.',opts:['Верно','90°','360°','Арифметика'],ans:0,why:'Верно! Сумма углов треугольника всегда 180°.'},
+ {q:'√(a+b) = √a + √b.',opts:['Верно','Корень суммы не равен сумме корней','Арифметика','Верно при a=b'],ans:1,why:'Корень из суммы не раскрывается так. Пример: √(9+16) = 5, а √9+√16 = 7.'}
+];
+var done=0;
+var te=document.getElementById('tasks');
+T.forEach(function(t,i){
+ var d=document.createElement('div');d.className='card';
+ d.innerHTML='<div class="q"><b>'+(i+1)+'.</b> '+t.q+'</div><div class="opts"></div><div class="fb"></div>';
+ var opts=d.querySelector('.opts'),fb=d.querySelector('.fb');
+ t.opts.forEach(function(o,j){var b=document.createElement('button');b.textContent=o;b.onclick=function(){var ok=j===t.ans;if(ok)done++;
+  fb.innerHTML=(ok?'<span class="ok">Верно!</span> ':'<span class="bad">Неверно.</span> ')+t.why;fb.classList.add('show');
+  document.getElementById('done').textContent=done;document.getElementById('pbar').style.width=(done/18*100)+'%';};opts.appendChild(b);});
+ te.appendChild(d);
+});
+<\/script></body></html>
